@@ -118,6 +118,7 @@ from hathorlib.token_amount_version import TokenAmountVersion
 MAX_OUTPUT_VALUE_32 = 2 ** 31 - 1  # max value (inclusive) before having to use 8 bytes: 2_147_483_647
 MAX_OUTPUT_VALUE_64 = 2 ** 63  # max value (inclusive) that can be encoded (with 8 bytes): 9_223_372_036_854_775_808
 
+
 def get_max_output_value_v2() -> int:
     return MAX_OUTPUT_VALUE_64 * UnsignedAmount.get_normalization_factor()
 
