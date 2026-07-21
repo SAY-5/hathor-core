@@ -72,7 +72,7 @@ class TestBfsRegression(unittest.TestCase):
 
         # add tx1 before a8, this way tx1 will continue in the mempool after the re-org triggered by a8
         artifacts.propagate_with(self.manager, up_to_before='a8')
-        self.manager.vertex_handler.on_new_mempool_transaction(tx1)
+        self.manager.vertex_handler.on_new_relayed_transaction(tx1)
 
         # sanity check:
         assert not b7.get_metadata().validation.is_initial()

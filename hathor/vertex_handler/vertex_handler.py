@@ -98,7 +98,7 @@ class VertexHandler:
 
     @cpu.profiler('on_new_mempool_transaction')
     def on_new_mempool_transaction(self, tx: Transaction) -> bool:
-        """Called by mempool sync, APIs, and unsolicited txs in real time relay."""
+        """Called by mempool sync. Applies the mempool-entry restrictions."""
         assert isinstance(tx, Transaction)
         params = VerificationParams.for_mempool(
             settings=self._settings,
@@ -107,11 +107,22 @@ class VertexHandler:
         )
         return self._internal_on_new_vertex(tx, params)
 
+    @cpu.profiler('on_new_relayed_transaction')
+    def on_new_relayed_transaction(self, tx: Transaction) -> bool:
+        """Called for relayed and locally-created transactions (real-time relay, `on_new_tx`, APIs)."""
+        assert isinstance(tx, Transaction)
+        params = VerificationParams.for_relay(
+            settings=self._settings,
+            feature_service=self._feature_service,
+            tx_storage=self._tx_storage,
+        )
+        return self._internal_on_new_vertex(tx, params)
+
     @cpu.profiler('on_new_relayed_block')
     def on_new_relayed_block(self, block: Block) -> bool:
-        """Called by block sync relay and `push_tx` API."""
+        """Called for relayed and locally-created blocks (real-time relay, `on_new_tx`, `push_tx` API)."""
         assert isinstance(block, Block)
-        params = VerificationParams.for_mempool(
+        params = VerificationParams.for_relay(
             settings=self._settings,
             feature_service=self._feature_service,
             tx_storage=self._tx_storage,

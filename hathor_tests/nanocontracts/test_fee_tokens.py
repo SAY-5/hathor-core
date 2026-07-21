@@ -488,7 +488,7 @@ class FeeTokensTestCase(BlueprintTestCase):
         assert tx2.get_metadata().voided_by is None
 
         # Now, it's valid and accepted.
-        assert self.manager.vertex_handler.on_new_mempool_transaction(tx3)
+        assert self.manager.vertex_handler.on_new_relayed_transaction(tx3)
         assert tx3.get_metadata().validation.is_valid()
         assert tx3.get_metadata().voided_by is None
 

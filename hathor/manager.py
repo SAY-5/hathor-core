@@ -864,7 +864,7 @@ class HathorManager:
         """
         match vertex:
             case Transaction():
-                success = self.vertex_handler.on_new_mempool_transaction(vertex)
+                success = self.vertex_handler.on_new_relayed_transaction(vertex)
             case Block():
                 success = self.vertex_handler.on_new_relayed_block(vertex)
             case _:

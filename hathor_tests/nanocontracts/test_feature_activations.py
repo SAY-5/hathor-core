@@ -187,7 +187,7 @@ class TestFeatureActivations(unittest.TestCase):
         # but deprecated opcodes are already rejected on the mempool
         msg = 'full validation failed: unknown opcode: 208'
         with pytest.raises(InvalidNewTransaction, match=msg):
-            self.vertex_handler.on_new_mempool_transaction(op_v2_b)
+            self.vertex_handler.on_new_relayed_transaction(op_v2_b)
         assert op_v2_b.get_metadata().validation.is_initial()
         assert op_v2_b.get_metadata().voided_by is None
 
@@ -207,21 +207,21 @@ class TestFeatureActivations(unittest.TestCase):
         # At this point the nano feature is not active, so nano header is rejected on the mempool
         msg = 'full validation failed: Header `NanoHeader` not supported by `Transaction`'
         with pytest.raises(InvalidNewTransaction, match=msg):
-            self.vertex_handler.on_new_mempool_transaction(nc1)
+            self.vertex_handler.on_new_relayed_transaction(nc1)
         assert nc1.get_metadata().validation.is_initial()
         assert nc1.get_metadata().voided_by is None
 
         # At this point the nano feature is not active, so OCB is rejected on the mempool
         msg = 'full validation failed: invalid vertex version: 6'
         with pytest.raises(InvalidNewTransaction, match=msg):
-            self.vertex_handler.on_new_mempool_transaction(ocb1)
+            self.vertex_handler.on_new_relayed_transaction(ocb1)
         assert ocb1.get_metadata().validation.is_initial()
         assert ocb1.get_metadata().voided_by is None
 
         # At this point the fee feature is not active, so fee header is rejected on the mempool
         msg = 'full validation failed: Header `FeeHeader` not supported by `TokenCreationTransaction`'
         with pytest.raises(InvalidNewTransaction, match=msg):
-            self.vertex_handler.on_new_mempool_transaction(fbt)
+            self.vertex_handler.on_new_relayed_transaction(fbt)
         assert fbt.get_metadata().validation.is_initial()
         assert fbt.get_metadata().voided_by is None
 
@@ -304,28 +304,28 @@ class TestFeatureActivations(unittest.TestCase):
 
         # The nc and fee txs are re-accepted on the mempool.
         self._reset_vertex(nc1)
-        self.vertex_handler.on_new_mempool_transaction(nc1)
+        self.vertex_handler.on_new_relayed_transaction(nc1)
         assert nc1.get_metadata().validation.is_valid()
         assert nc1.get_metadata().voided_by is None
         assert self.manager.tx_storage.transaction_exists(nc1.hash)
         assert nc1 in list(self.manager.tx_storage.iter_mempool_tips())
 
         self._reset_vertex(ocb1)
-        self.vertex_handler.on_new_mempool_transaction(ocb1)
+        self.vertex_handler.on_new_relayed_transaction(ocb1)
         assert ocb1.get_metadata().validation.is_valid()
         assert ocb1.get_metadata().voided_by is None
         assert self.manager.tx_storage.transaction_exists(ocb1.hash)
         assert ocb1 in list(self.manager.tx_storage.iter_mempool_tips())
 
         self._reset_vertex(fbt)
-        self.vertex_handler.on_new_mempool_transaction(fbt)
+        self.vertex_handler.on_new_relayed_transaction(fbt)
         assert fbt.get_metadata().validation.is_valid()
         assert fbt.get_metadata().voided_by is None
         assert self.manager.tx_storage.transaction_exists(fbt.hash)
         assert fbt in list(self.manager.tx_storage.iter_mempool_tips())
 
         self._reset_vertex(fee_tx)
-        self.vertex_handler.on_new_mempool_transaction(fee_tx)
+        self.vertex_handler.on_new_relayed_transaction(fee_tx)
         assert fee_tx.get_metadata().validation.is_valid()
         assert fee_tx.get_metadata().voided_by is None
         assert self.manager.tx_storage.transaction_exists(fee_tx.hash)
@@ -408,7 +408,7 @@ class TestFeatureActivations(unittest.TestCase):
         # but duplicate actions are already rejected on the mempool
         msg = 'full validation failed: duplicate actions for token 00'
         with pytest.raises(InvalidNewTransaction, match=msg):
-            self.vertex_handler.on_new_mempool_transaction(nc1)
+            self.vertex_handler.on_new_relayed_transaction(nc1)
         assert nc1.get_metadata().validation.is_initial()
         assert nc1.get_metadata().voided_by is None
 

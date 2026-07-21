@@ -18,6 +18,7 @@ class VerificationParams:
 
     nc_block_root_id: bytes | None
     skip_block_weight_verification: bool = False
+    apply_mempool_restrictions: bool = False
     features: Features
 
     @classmethod
@@ -40,9 +41,34 @@ class VerificationParams:
         tx_storage: TransactionStorage,
         feature_service: FeatureService,
     ) -> VerificationParams:
-        """This is the appropriate parameters for verifying mempool transactions, realtime blocks and API pushes.
+        """Parameters for verifying transactions entering the mempool via mempool sync.
 
-        Other cases should instantiate `VerificationParams` manually with the appropriate parameter values.
+        This is the only context that applies the mempool-entry restrictions (`apply_mempool_restrictions`):
+        `verify_old_timestamp`, `verify_tokens`, `verify_conflict`, and the nano method-call/seqnum checks.
+        """
+        best_block = tx_storage.get_best_block()
+        meta = best_block.get_metadata()
+        if meta.nc_block_root_id is None:
+            assert best_block.is_genesis
+
+        features = Features.for_mempool(settings=settings, feature_service=feature_service, best_block=best_block)
+        return cls(
+            nc_block_root_id=meta.nc_block_root_id,
+            apply_mempool_restrictions=True,
+            features=features,
+        )
+
+    @classmethod
+    def for_relay(
+        cls,
+        *,
+        settings: HathorSettings,
+        tx_storage: TransactionStorage,
+        feature_service: FeatureService,
+    ) -> VerificationParams:
+        """Parameters for verifying relayed and locally-created vertices (real-time relay, `on_new_tx`).
+
+        These use the current feature states at the best block but do not apply the mempool-entry restrictions.
         """
         best_block = tx_storage.get_best_block()
         meta = best_block.get_metadata()

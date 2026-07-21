@@ -61,8 +61,8 @@ class DAGArtifacts:
         Use `up_to` to stop propagation after the specified node has been propagated. Alternatively, use `up_to_before`
         to stop right before propagating the specified node.
 
-        Propagations are performed using `VertexHandler._old_on_new_vertex()`, which bypasses mempool rules by default.
-        Set `new_relayed_vertex` to True to apply these rules during propagation.
+        Propagations use the relayed entry points (`on_new_relayed_transaction` / `on_new_relayed_block`), which do
+        not apply the mempool-entry restrictions, so arbitrary DAGs can be built and replayed.
         """
         from hathor.transaction import Block, Transaction
         found_begin = self._last_propagated is None
@@ -77,7 +77,7 @@ class DAGArtifacts:
                 try:
                     match vertex:
                         case Transaction():
-                            assert manager.vertex_handler.on_new_mempool_transaction(vertex)
+                            assert manager.vertex_handler.on_new_relayed_transaction(vertex)
                         case Block():
                             assert manager.vertex_handler.on_new_relayed_block(vertex)
                         case _:

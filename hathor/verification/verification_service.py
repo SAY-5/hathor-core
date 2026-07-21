@@ -98,7 +98,8 @@ class VerificationService:
             return
 
         self.verifiers.vertex.verify_version_basic(vertex)
-        self.verifiers.vertex.verify_old_timestamp(vertex)
+        if params.apply_mempool_restrictions:
+            self.verifiers.vertex.verify_old_timestamp(vertex)
 
         # We assert with type() instead of isinstance() because each subclass has a specific branch.
         match vertex.version:
@@ -190,7 +191,7 @@ class VerificationService:
             case _:  # pragma: no cover
                 assert_never(vertex.version)
 
-        if vertex.is_nano_contract():
+        if vertex.is_nano_contract() and params.apply_mempool_restrictions:
             assert self._settings.ENABLE_NANO_CONTRACTS
             self.verifiers.nano_header.verify_method_call(vertex)
             self.verifiers.nano_header.verify_seqnum(vertex)
@@ -262,7 +263,8 @@ class VerificationService:
             allow_nonexistent_tokens=tx.is_nano_contract()
         )
         self.verifiers.vertex.verify_parents(tx)
-        self.verifiers.tx.verify_conflict(tx)
+        if params.apply_mempool_restrictions:
+            self.verifiers.tx.verify_conflict(tx)
         self.verifiers.tx.verify_reward_locked(tx)
 
     def _verify_token_creation_tx(self, tx: TokenCreationTransaction, params: VerificationParams) -> None:
@@ -340,7 +342,8 @@ class VerificationService:
         self.verifiers.vertex.verify_outputs(tx)
         self.verifiers.tx.verify_output_token_indexes(tx)
         self.verifiers.vertex.verify_sigops_output(tx, params.features.count_checkdatasig_op)
-        self.verifiers.tx.verify_tokens(tx)
+        if params.apply_mempool_restrictions:
+            self.verifiers.tx.verify_tokens(tx)
 
     def _verify_without_storage_token_creation_tx(
         self,
